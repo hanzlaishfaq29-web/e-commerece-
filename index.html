@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cartfily — premium shopping. Fashion, electronics, and more with fast search and seamless checkout." />
+  <title>Cartfily — Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div id="app" class="app">
+    <!-- Toast -->
+    <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Auth modal -->
+    <div id="authModal" class="modal" aria-hidden="true">
+      <div class="modal__scrim" data-close-auth></div>
+      <div class="modal__panel glass modal__panel--auth">
+        <button type="button" class="icon-btn modal__close" id="authClose" aria-label="Close">×</button>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab is-active" data-auth-tab="in">Sign in</button>
+          <button type="button" class="auth-tab" data-auth-tab="up">Create account</button>
+        </div>
+        <form id="formSignIn" class="auth-form auth-form--active">
+          <label class="field"><span>Email</span><input type="email" id="inEmail" required autocomplete="email" /></label>
+          <label class="field"><span>Password</span><input type="password" id="inPass" required autocomplete="current-password" /></label>
+          <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+        </form>
+        <form id="formSignUp" class="auth-form">
+          <label class="field"><span>Full name</span><input type="text" id="upName" required autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input type="email" id="upEmail" required autocomplete="email" /></label>
+          <label class="field"><span>Phone</span><input type="tel" id="upPhone" autocomplete="tel" /></label>
+          <label class="field"><span>Password</span><input type="password" id="upPass" required autocomplete="new-password" /></label>
+          <p class="form-hint">Demo only — credentials stored in this browser’s localStorage.</p>
+          <button type="submit" class="btn btn--primary btn--block">Create account</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Checkout modal -->
+    <div id="checkoutModal" class="modal modal--checkout" aria-hidden="true">
+      <div class="modal__scrim" data-close-checkout></div>
+      <div class="modal__panel glass modal__panel--checkout">
+        <div class="checkout-head">
+          <h2 id="checkoutTitle">Checkout</h2>
+          <button type="button" class="icon-btn modal__close" id="checkoutClose" aria-label="Close">×</button>
+        </div>
+        <div class="checkout-body">
+          <div class="checkout-col">
+            <section class="checkout-section">
+              <h3>Delivery location</h3>
+              <p class="checkout-mock-loc" id="mockGeoText">Detecting…</p>
+              <button type="button" class="btn btn--outline btn--sm" id="btnMockLocate">Use mock GPS (Karachi)</button>
+              <label class="field"><span>Country / region</span>
+                <select id="coCountry">
+                  <option value="PK">Pakistan</option>
+                  <option value="US">United States</option>
+                  <option value="UK">United Kingdom</option>
+                  <option value="AE">UAE</option>
+                </select>
+              </label>
+            </section>
+            <section class="checkout-section">
+              <h3>Shipping details</h3>
+              <p class="form-hint" id="coGuestEmailWrap">Guest checkout — add email for receipts (optional).</p>
+              <label class="field hidden" id="coEmailField"><span>Email</span><input type="email" id="coEmail" autocomplete="email" /></label>
+              <label class="field"><span>Full name</span><input type="text" id="coName" required /></label>
+              <label class="field"><span>Phone</span><input type="tel" id="coPhone" required /></label>
+              <label class="field"><span>City</span><input type="text" id="coCity" required /></label>
+              <label class="field"><span>Address</span><input type="text" id="coAddress" required placeholder="Street, building, unit" /></label>
+              <label class="field"><span>Postal code</span><input type="text" id="coPostal" /></label>
+              <label class="check-row"><input type="checkbox" id="coSaveAddr" /> <span>Save this address for next time</span></label>
+            </section>
+            <section class="checkout-section">
+              <h3>Payment method</h3>
+              <div class="pay-options" id="payOptions"></div>
+            </section>
+          </div>
+          <aside class="checkout-summary glass">
+            <h3>Order summary</h3>
+            <div id="coLines" class="co-lines"></div>
+            <div class="co-totals">
+              <div class="co-row"><span>Subtotal</span><span id="coSub">$0</span></div>
+              <div class="co-row"><span>Shipping</span><span id="coShip">$0</span></div>
+              <div class="co-row co-row--total"><span>Total</span><strong id="coTotal">$0</strong></div>
+            </div>
+            <button type="button" class="btn btn--primary btn--block" id="btnPlaceOrder">Place order</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order success -->
+    <div id="orderSuccess" class="success-overlay" aria-hidden="true">
+      <div class="success-overlay__inner glass">
+        <div class="success-check" aria-hidden="true">✓</div>
+        <h2>Order placed</h2>
+        <p id="successOrderId"></p>
+        <div class="success-actions">
+          <button type="button" class="btn btn--primary" id="btnViewInvoice">View invoice</button>
+          <button type="button" class="btn btn--outline" id="btnSuccessOrders">My orders</button>
+          <button type="button" class="btn btn--ghost" id="btnSuccessHome">Continue shopping</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice modal -->
+    <div id="invoiceModal" class="modal" aria-hidden="true">
+      <div class="modal__scrim" data-close-invoice></div>
+      <div class="modal__panel glass modal__panel--invoice">
+        <div class="invoice-toolbar">
+          <button type="button" class="btn btn--outline btn--sm" id="btnPrintInvoice">Print</button>
+          <button type="button" class="icon-btn modal__close" id="invoiceClose" aria-label="Close">×</button>
+        </div>
+        <div id="invoiceBody" class="invoice-body"></div>
+      </div>
+    </div>
+
+    <!-- Mobile drawer -->
+    <div id="navDrawer" class="drawer" aria-hidden="true">
+      <div class="drawer__scrim" data-close-drawer></div>
+      <nav class="drawer__panel" aria-label="Mobile menu">
+        <div class="drawer__head">
+          <span class="drawer__title">Menu</span>
+          <button type="button" class="icon-btn" id="drawerClose" aria-label="Close menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <ul class="drawer__list" id="drawerCats"></ul>
+        <ul class="drawer__list drawer__list--account">
+          <li><button type="button" id="drawerOrders">My orders</button></li>
+          <li><button type="button" id="drawerAdmin">Admin panel</button></li>
+        </ul>
+        <div class="drawer__foot">
+          <button type="button" class="btn btn--ghost btn--block" id="drawerDark">Toggle appearance</button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Search overlay -->
+    <div id="searchOverlay" class="search-overlay" aria-hidden="true">
+      <div class="search-overlay__scrim" data-close-search></div>
+      <div class="search-overlay__panel glass">
+        <div class="search-overlay__head">
+          <label class="search-field">
+            <svg class="search-field__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="globalSearchInput" class="search-field__input" placeholder="Search products, categories, tags…" autocomplete="off" />
+          </label>
+          <button type="button" class="icon-btn" id="searchClose" aria-label="Close search">Esc</button>
+        </div>
+        <div id="searchSuggestions" class="search-suggestions"></div>
+        <p class="search-hint">Press <kbd>Enter</kbd> to see all results · <kbd>Esc</kbd> to close</p>
+      </div>
+    </div>
+
+    <!-- Cart drawer -->
+    <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+      <div class="cart-drawer__scrim" data-close-cart></div>
+      <div class="cart-drawer__panel glass">
+        <div class="cart-drawer__head">
+          <h2 class="cart-drawer__title">Your cart</h2>
+          <button type="button" class="icon-btn" id="cartClose" aria-label="Close cart">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="cartBody" class="cart-drawer__body"></div>
+        <div class="cart-drawer__foot">
+          <div class="cart-total"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+          <p class="cart-hint">Secure demo checkout · no real payment · data stays in this browser.</p>
+          <button type="button" class="btn btn--primary btn--block" id="checkoutBtn">Proceed to checkout</button>
+        </div>
+      </div>
+    </aside>
+
+    <header class="header" id="siteHeader">
+      <div class="header__inner container">
+        <button type="button" class="icon-btn header__menu" id="menuOpen" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a href="#/" class="logo" id="logoLink" aria-label="Cartfily home">
+          <span class="logo__mark">C</span>
+          <span class="logo__text">Cartfily</span>
+        </a>
+        <div class="header__location glass-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="locationSelect" class="location-select" aria-label="Delivery location">
+            <option value="pk">Pakistan</option>
+            <option value="us">United States</option>
+            <option value="uk">United Kingdom</option>
+            <option value="eu">European Union</option>
+            <option value="ca">Canada</option>
+          </select>
+        </div>
+        <div class="header__actions">
+          <div class="profile-wrap" id="profileWrap">
+            <button type="button" class="icon-btn header__icon" id="profileBtn" aria-expanded="false" aria-haspopup="true" aria-label="Account">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+            <div class="profile-dropdown glass" id="profileDropdown" hidden data-stop-close>
+              <div class="profile-dropdown__user" id="profileUserLabel">Guest</div>
+              <button type="button" class="profile-dropdown__item" id="menuSignIn">Sign in</button>
+              <button type="button" class="profile-dropdown__item" id="menuOrders">My orders</button>
+              <button type="button" class="profile-dropdown__item profile-dropdown__item--danger hidden" id="menuLogout">Log out</button>
+            </div>
+          </div>
+          <button type="button" class="icon-btn header__icon" id="searchOpen" aria-label="Search">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+          <button type="button" class="icon-btn header__icon" id="wishlistOpen" aria-label="Wishlist">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>
+            <span class="badge" id="wishBadge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn header__icon" id="cartOpen" aria-label="Cart">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M6 6L5 3H2"/></svg>
+            <span class="badge" id="cartBadge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn header__icon" id="themeToggle" aria-label="Toggle dark mode">
+            <span class="theme-icon theme-icon--sun">☀</span>
+            <span class="theme-icon theme-icon--moon">☾</span>
+          </button>
+        </div>
+      </div>
+      <nav class="cat-nav container" aria-label="Categories">
+        <div class="cat-nav__track" id="catNavTrack"></div>
+      </nav>
+    </header>
+
+    <main id="main" class="main">
+      <!-- Home -->
+      <section id="viewHome" class="view view--active">
+        <div class="hero">
+          <div class="hero__slider" id="heroSlider"></div>
+          <div class="hero__dots" id="heroDots"></div>
+        </div>
+
+        <div class="container section">
+          <div class="section__head">
+            <h2 class="section__title">Shop by category</h2>
+            <p class="section__sub">Scroll — tap to filter the catalog</p>
+          </div>
+          <div class="marquee-wrap glass">
+            <div class="marquee" id="categoryMarquee"></div>
+          </div>
+        </div>
+
+        <div class="container section">
+          <div class="section__head">
+            <h2 class="section__title">Featured</h2>
+            <p class="section__sub">Hand-picked essentials</p>
+          </div>
+          <div id="homeSkeleton" class="skeleton-grid" aria-hidden="true"></div>
+          <div id="productGrid" class="product-grid"></div>
+        </div>
+      </section>
+
+      <!-- Search results -->
+      <section id="viewSearch" class="view">
+        <div class="container section page-head fade-in">
+          <button type="button" class="btn btn--ghost btn--back" id="searchBack">← Back</button>
+          <h1 class="page-title">Search results</h1>
+          <p class="page-sub" id="searchQueryLabel"></p>
+        </div>
+        <div class="container">
+          <div id="searchGrid" class="product-grid"></div>
+          <div id="searchEmpty" class="empty-state hidden">
+            <p>No products found</p>
+            <button type="button" class="btn btn--primary" id="searchEmptyClear">Clear search</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Product detail -->
+      <section id="viewProduct" class="view">
+        <div class="container product-page fade-in">
+          <button type="button" class="btn btn--ghost btn--back" id="productBack">← Back</button>
+          <div id="productDetail" class="product-detail"></div>
+          <div class="section">
+            <h2 class="section__title">You may also like</h2>
+            <div id="relatedGrid" class="product-grid product-grid--compact"></div>
+          </div>
+          <div class="section reviews-block glass">
+            <h2 class="section__title">Reviews</h2>
+            <div id="reviewsList" class="reviews-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wishlist page -->
+      <section id="viewWishlist" class="view">
+        <div class="container section page-head fade-in">
+          <button type="button" class="btn btn--ghost btn--back" id="wishlistBack">← Back</button>
+          <h1 class="page-title">Wishlist</h1>
+        </div>
+        <div class="container">
+          <div id="wishlistGrid" class="product-grid"></div>
+          <div id="wishlistEmpty" class="empty-state hidden"><p>Your wishlist is empty</p></div>
+        </div>
+      </section>
+
+      <!-- My orders -->
+      <section id="viewOrders" class="view">
+        <div class="container section page-head fade-in">
+          <button type="button" class="btn btn--ghost btn--back" id="ordersBack">← Back</button>
+          <h1 class="page-title">My orders</h1>
+          <p class="page-sub">Track shipments · demo statuses sync from admin</p>
+        </div>
+        <div class="container">
+          <div id="ordersList" class="orders-list"></div>
+          <div id="ordersEmpty" class="empty-state hidden"><p>No orders yet</p></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <a href="#/" class="bottom-nav__item is-active" data-nav="home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        <span>Home</span>
+      </a>
+      <button type="button" class="bottom-nav__item" data-nav="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Search</span>
+      </button>
+      <button type="button" class="bottom-nav__item" data-nav="orders">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" class="bottom-nav__item" data-nav="cart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span>Cart</span>
+      </button>
+    </nav>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p class="footer__brand"><span class="logo__mark">C</span> Cartfily</p>
+        <p class="footer__copy">Storefront demo · <a href="backoffice.html" class="footer__link">Merchant admin</a></p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="shared-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
